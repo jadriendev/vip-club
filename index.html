@@ -236,34 +236,34 @@
     </footer>
 </body>
 <script>
-// 24 HOURS = 86400 seconds
-const COUNTDOWN_DURATION = 86400;
+/// 24 hours in milliseconds
+const CYCLE = 24 * 60 * 60 * 1000;
 
-// Get or set start time
+// fixed anchor start time (set once only)
 let startTime = localStorage.getItem("vipCountdownStart");
 
 if (!startTime) {
     startTime = Date.now();
     localStorage.setItem("vipCountdownStart", startTime);
+} else {
+    startTime = parseInt(startTime);
 }
 
 function updateCountdown() {
     const now = Date.now();
-    const elapsed = Math.floor((now - startTime) / 1000);
-    let remaining = COUNTDOWN_DURATION - elapsed;
 
-    // Reset if 0 na
-    if (remaining <= 0) {
-        startTime = Date.now();
-        localStorage.setItem("vipCountdownStart", startTime);
-        remaining = COUNTDOWN_DURATION;
-    }
+    // total elapsed time since start
+    const elapsed = now - startTime;
 
-    const hours = String(Math.floor(remaining / 3600)).padStart(2, '0');
-    const minutes = String(Math.floor((remaining % 3600) / 60)).padStart(2, '0');
-    const seconds = String(remaining % 60).padStart(2, '0');
+    // remaining time in current 24h cycle
+    const remaining = CYCLE - (elapsed % CYCLE);
 
-    document.getElementById("countdown").innerText = `${hours}:${minutes}:${seconds}`;
+    const hours = String(Math.floor(remaining / (1000 * 60 * 60))).padStart(2, '0');
+    const minutes = String(Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+    const seconds = String(Math.floor((remaining % (1000 * 60)) / 1000)).padStart(2, '0');
+
+    document.getElementById("countdown").innerText =
+        `${hours}:${minutes}:${seconds}`;
 }
 
 // run every second
